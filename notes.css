@@ -346,6 +346,8 @@ select{
 
     background:#16a34a;
 
+    transform:scale(1.08);
+
 }
 
 /* Delete Button */
@@ -361,6 +363,8 @@ select{
 .deleteBtn:hover{
 
     background:#dc2626;
+
+    transform:scale(1.08);
 
 }
 
@@ -739,6 +743,8 @@ background:#fbbf24;
 
     background:#1d4ed8;
 
+     transform:scale(1.08);
+
 }
 /* ======================================
    NOTE POPUP
@@ -766,7 +772,7 @@ background:#fbbf24;
 
 .hidden{
 
-    display:none;
+    display:none !important;
 
 }
 
@@ -1252,5 +1258,902 @@ background:#fbbf24;
     border:1px solid #4b5563;
 
     box-shadow:0 5px 15px rgba(0,0,0,.4);
+
+}
+
+/* ======================================
+   PDF BUTTON
+====================================== */
+
+.pdfBtn{
+
+    background:#7c3aed;
+
+    color:white;
+
+}
+
+.pdfBtn:hover{
+
+    background:#6d28d9;
+
+    transform:scale(1.08);
+
+}
+
+/* ==========================================
+   Flatpickr Theme - Smart Notes Pro
+========================================== */
+
+/* Calendar Box */
+.flatpickr-calendar{
+
+    border:none !important;
+
+    border-radius:18px !important;
+
+    box-shadow:0 15px 35px rgba(79,70,229,.25) !important;
+
+    overflow:hidden;
+
+}
+
+/* Header */
+
+.flatpickr-month{
+
+    background:#4f46e5 !important;
+
+    color:white !important;
+
+}
+
+.flatpickr-current-month{
+
+    color:white !important;
+
+}
+
+.flatpickr-prev-month svg,
+.flatpickr-next-month svg{
+
+    fill:white !important;
+
+}
+
+/* Weekdays */
+
+.flatpickr-weekdays{
+
+    background:#4338ca !important;
+
+}
+
+.flatpickr-weekday{
+
+    color:white !important;
+
+    font-weight:600;
+
+}
+
+/* Days */
+
+.flatpickr-day{
+
+    border-radius:10px !important;
+
+    transition:.25s;
+
+}
+
+.flatpickr-day:hover{
+
+    background:#c7d2fe !important;
+
+    color:#312e81 !important;
+
+}
+
+/* Selected Day */
+
+.flatpickr-day.selected,
+.flatpickr-day.startRange,
+.flatpickr-day.endRange{
+
+    background:#4f46e5 !important;
+
+    border-color:#4f46e5 !important;
+
+    color:white !important;
+
+}
+
+/* Today */
+
+.flatpickr-day.today{
+
+    border:2px solid #4f46e5 !important;
+
+}
+
+/* Time Picker */
+
+.flatpickr-time{
+
+    border-top:1px solid #ddd !important;
+
+}
+
+.flatpickr-time input:hover,
+.flatpickr-time .flatpickr-am-pm:hover{
+
+    background:#eef2ff !important;
+
+}
+
+/* Confirm Button (if plugin is used later) */
+
+.flatpickr-confirm{
+
+    background:#4f46e5 !important;
+
+    color:white !important;
+
+    border:none !important;
+
+    border-radius:10px !important;
+
+}
+
+.flatpickr-confirm:hover{
+
+    background:#4338ca !important;
+
+}
+
+/* ======================================
+   AI BUTTON
+====================================== */
+
+.aiBtn{
+
+    background:#06b6d4;
+
+    color:white;
+
+}
+
+.aiBtn:hover{
+
+    background:#0891b2;
+
+    transform:scale(1.08);
+
+}
+
+.aiPopup{
+
+    max-width:520px;
+
+}
+
+.aiGrid{
+
+    display:grid;
+
+    grid-template-columns:repeat(2,1fr);
+
+    gap:15px;
+
+    margin:25px 0;
+
+}
+
+.aiGrid button{
+
+    padding:16px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:#4f46e5;
+
+    color:white;
+
+    cursor:pointer;
+
+    font-size:15px;
+
+    transition:.3s;
+
+}
+
+.aiGrid button:hover{
+
+    transform:translateY(-4px);
+
+    background:#4338ca;
+
+}
+
+#aiResult{
+    margin-top:15px;
+    background:#f8fafc;
+    padding:15px;
+    border-radius:12px;
+    white-space:normal;
+}
+
+/* ======================================
+   AI MCQ QUIZ
+====================================== */
+
+/* Quiz Card */
+
+.quizCard{
+    background:#f8fafc;
+    border-left:5px solid #4f46e5;
+    border-radius:15px;
+    padding:18px;
+    margin:20px 0;
+}
+
+/* Question */
+
+.quizCard h4{
+    margin-bottom:10px;
+    color:#111827;
+}
+
+.quizCard p{
+    margin-bottom:15px;
+    line-height:1.6;
+    color:#374151;
+}
+
+/* ======================================
+   Quiz Options
+====================================== */
+
+.quizCard .option{
+    display:flex;
+    align-items:center;
+    gap:10px;
+
+    padding:10px 14px;
+    margin:6px 0;
+
+    border:1px solid #e5e7eb;
+    border-radius:10px;
+
+    background:#ffffff;
+    cursor:pointer;
+
+    transition:all .25s ease;
+}
+
+/* Hover Effect */
+
+.quizCard .option:hover{
+    background:#eef2ff;
+    border-color:#4f46e5;
+    transform:translateX(3px);
+}
+
+/* Selected Option */
+
+.quizCard .option:has(input:checked){
+    background:#eef2ff;
+    border-color:#4f46e5;
+    box-shadow:0 0 0 3px rgba(79,70,229,.12);
+}
+
+/* Radio Button */
+
+.quizCard .option input{
+    width:18px;
+    height:18px;
+    margin:0;
+    flex-shrink:0;
+    accent-color:#4f46e5;
+}
+
+/* Option Text */
+
+.quizCard .option span{
+    font-size:16px;
+    font-weight:500;
+    line-height:1.3;
+    color:#111827;
+}
+
+/* Remove Line Breaks */
+
+.quizCard br{
+    display:none;
+}
+
+/* ======================================
+   Check Answer Button
+====================================== */
+
+.checkBtn{
+    display:block;
+    margin:16px auto 0;
+
+    padding:10px 22px;
+
+    background:#4f46e5;
+    color:white;
+
+    border:none;
+    border-radius:10px;
+
+    cursor:pointer;
+    font-size:15px;
+    font-weight:500;
+
+    transition:all .25s ease;
+}
+
+.checkBtn:hover{
+    background:#4338ca;
+    transform:translateY(-2px);
+}
+
+.checkBtn:active{
+    transform:scale(.97);
+}
+
+/* ======================================
+   Result Message
+====================================== */
+
+.quizCard p[id^="result"]{
+    margin-top:12px;
+    font-weight:600;
+    text-align:center;
+}
+
+/* ======================================
+   Important Questions
+====================================== */
+
+.questionCard{
+    background:#f8fafc;
+    border-left:5px solid #4f46e5;
+    border-radius:15px;
+    padding:18px;
+    margin:18px 0;
+    transition:.3s;
+}
+
+.questionCard:hover{
+    transform:translateY(-3px);
+    box-shadow:0 10px 20px rgba(79,70,229,.12);
+}
+
+.questionCard h4{
+    color:#4f46e5;
+    font-size:18px;
+    margin-bottom:10px;
+}
+
+.questionCard p{
+    margin:0;
+    font-size:16px;
+    line-height:1.6;
+    color:#111827;
+}
+
+/* ======================================
+   Show Answer Button
+====================================== */
+
+.showAnswerBtn{
+    margin-top:15px;
+    padding:10px 18px;
+    background:#4f46e5;
+    color:white;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:15px;
+    transition:.3s;
+}
+
+.showAnswerBtn:hover{
+    background:#4338ca;
+}
+
+/* ======================================
+   Hidden Answer
+====================================== */
+
+.answerBox{
+    display:none;
+    margin-top:15px;
+    padding:15px;
+    background:#eef2ff;
+    border-left:4px solid #4f46e5;
+    border-radius:10px;
+    line-height:1.6;
+}
+
+.answerBox.show{
+    display:block;
+}
+
+
+/* ======================================
+   FLASHCARDS
+====================================== */
+
+.flashcardBox{
+    margin-top:20px;
+    text-align:center;
+}
+
+.flashcard{
+    background:#4f46e5;
+    color:white;
+    border-radius:18px;
+    min-height:220px;
+    padding:30px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    cursor:pointer;
+    transition:.35s;
+    perspective:1000px;
+    font-size:22px;
+    font-weight:600;
+    line-height:1.6;
+    user-select:none;
+}
+
+.flashcard:hover{
+    transform:translateY(-4px);
+    box-shadow:0 15px 30px rgba(79,70,229,.25);
+}
+
+.flashcard.answer{
+    background:#10b981;
+}
+
+.flashcardControls{
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    margin-top:20px;
+}
+
+.flashcardControls button{
+    border:none;
+    padding:12px 22px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:15px;
+    color:white;
+    transition:.25s;
+}
+
+.prevBtn{
+    background:#6b7280;
+}
+
+.prevBtn:hover{
+    background:#4b5563;
+}
+
+.flipBtn{
+    background:#4f46e5;
+}
+
+.flipBtn:hover{
+    background:#4338ca;
+}
+
+.nextBtn{
+    background:#16a34a;
+}
+
+.nextBtn:hover{
+    background:#15803d;
+}
+
+.cardCounter{
+    margin-top:15px;
+    text-align:center;
+    font-weight:600;
+    color:#4f46e5;
+}
+
+/* ======================================
+   Explain Easy
+====================================== */
+
+.easyCard{
+
+    background:#f8fafc;
+    border-left:5px solid #4f46e5;
+
+    padding:22px;
+
+    border-radius:16px;
+
+    margin-top:20px;
+
+    animation:popupAnimation .3s ease;
+
+}
+
+.easyCard h3{
+
+    color:#4f46e5;
+
+    margin-bottom:16px;
+
+    font-size:24px;
+
+}
+
+.easyCard p{
+
+    font-size:17px;
+
+    line-height:1.9;
+
+    color:#374151;
+
+}
+
+/* ======================================
+   Keywords
+====================================== */
+
+.keywordCard{
+
+    background:#f8fafc;
+
+    border-left:5px solid #4f46e5;
+
+    padding:22px;
+
+    border-radius:16px;
+
+    margin-top:20px;
+
+}
+
+.keywordCard h3{
+
+    color:#4f46e5;
+
+    margin-bottom:18px;
+
+}
+
+.keywordContainer{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    gap:12px;
+
+}
+
+.keywordTag{
+
+    /* display:inline-block; */
+
+    /* margin:8px; */
+
+    background:#4f46e5;
+
+    color:white;
+
+    padding:10px 18px;
+
+    border-radius:30px;
+
+    font-size:15px;
+
+    font-weight:600;
+
+    transition:.25s;
+
+    cursor:default;
+
+}
+
+.keywordTag:hover{
+
+    transform:translateY(-3px);
+
+    background:#4338ca;
+
+}
+
+/* ======================================
+   Study Mode
+====================================== */
+
+.studyMode{
+
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+
+}
+
+.studySubtitle{
+
+    color:#6b7280;
+    margin-top:-8px;
+
+}
+
+.studySection{
+
+    background:white;
+    border-radius:14px;
+    padding:18px;
+    border-left:5px solid #4f46e5;
+    box-shadow:0 5px 12px rgba(0,0,0,.06);
+
+}
+
+.studySection h3{
+
+    color:#4f46e5;
+    margin-bottom:12px;
+
+}
+
+.studySection p{
+
+    line-height:1.7;
+
+}
+
+/* ======================================
+   Study Questions
+====================================== */
+
+.studyQuestion{
+
+    display:flex;
+    align-items:flex-start;
+    gap:15px;
+
+    padding:14px 0;
+
+    border-bottom:1px solid #e5e7eb;
+
+}
+
+.studyQuestion:last-child{
+
+    border-bottom:none;
+
+}
+
+.questionNumber{
+
+    min-width:42px;
+    height:42px;
+
+    border-radius:50%;
+
+    background:#4f46e5;
+    color:white;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    font-weight:600;
+
+}
+
+.studyQuestion p{
+
+    margin:0;
+    line-height:1.6;
+
+}
+
+/* ======================================
+   Study Flashcards
+====================================== */
+
+.flashcardGrid{
+
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:18px;
+
+}
+
+.studyFlashcard{
+
+    background:#eef2ff;
+    border:2px solid #4f46e5;
+    border-radius:14px;
+
+    min-height:150px;
+
+    cursor:pointer;
+
+    transition:.3s;
+
+}
+
+.studyFlashcard:hover{
+
+    transform:translateY(-5px);
+    box-shadow:0 10px 20px rgba(79,70,229,.15);
+
+}
+
+.flashcardContent{
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    text-align:center;
+
+    height:150px;
+
+    padding:18px;
+
+    line-height:1.6;
+
+    font-size:16px;
+
+}
+
+
+/* ==========================
+   Voice Player
+========================== */
+
+.voicePlayer{
+
+    margin-top:15px;
+
+    padding:18px;
+
+    background:#f8fafc;
+
+    border-radius:16px;
+
+    border:1px solid #e5e7eb;
+
+    text-align:center;
+
+}
+
+.voiceStatus{
+
+    font-size:17px;
+
+    font-weight:600;
+
+    color:#4f46e5;
+
+    margin-bottom:15px;
+
+}
+
+.voiceLine{
+
+    width:100%;
+
+    height:4px;
+
+    background:#e5e7eb;
+
+    border-radius:10px;
+
+    margin-bottom:18px;
+
+}
+
+.voiceButtons{
+
+    display:flex;
+
+    justify-content:center;
+
+    gap:15px;
+
+}
+
+.voiceBtn{
+
+    background:#4f46e5;
+
+    color:white;
+
+    border:none;
+
+    padding:10px 22px;
+
+    border-radius:12px;
+
+    font-size:15px;
+
+    cursor:pointer;
+
+    transition:.25s;
+
+}
+
+.voiceBtn:hover{
+
+    background:#4338ca;
+
+    transform:translateY(-2px);
+
+}
+
+.stopBtn{
+
+    background:#ef4444;
+
+}
+
+.stopBtn:hover{
+
+    background:#dc2626;
+
+}
+/* ===============================
+   Toast Message
+=============================== */
+
+.toast{
+
+    position:fixed;
+
+    bottom:30px;
+    right:30px;
+
+    background:#4f46e5;
+    color:#fff;
+
+    padding:14px 22px;
+
+    border-radius:12px;
+
+    font-size:15px;
+
+    font-weight:600;
+
+    box-shadow:0 10px 25px rgba(0,0,0,.18);
+
+    opacity:0;
+
+    transform:translateY(20px);
+
+    transition:.35s;
+
+    pointer-events:none;
+
+    z-index:9999;
+
+}
+
+.toast.show{
+
+    opacity:1;
+
+    transform:translateY(0);
 
 }

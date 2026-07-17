@@ -26,6 +26,13 @@ rel="stylesheet">
     <link rel="stylesheet"
 href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
 
+<!-- Flatpickr CSS -->
+<link
+rel="stylesheet"
+href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+
+
 </head>
 
 <body>
@@ -308,6 +315,8 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
 id="notesContainer">
 
 </div>
+
+
 <!-- =========================
         NOTE POPUP
 ========================== -->
@@ -365,8 +374,9 @@ id="notesContainer">
         </label>
 
         <input
-        type="datetime-local"
-        id="reminder">
+       type="text"
+       id="reminder"
+       placeholder="Select reminder date & time">
 
         <!-- Note Text -->
 
@@ -421,12 +431,91 @@ id="notesContainer">
     </div>
 
 </div>
+
+<!-- =========================
+        AI POPUP
+========================== -->
+
+
+<div class="popup hidden" id="aiPopup">
+
+    <div class="popupContent aiPopup">
+
+        <h2>🤖 AI Assistant</h2>
+
+        <p id="aiTitle"></p>
+
+        <div class="aiGrid">
+
+            <button onclick="studyMode()">⭐ Study Mode</button>
+
+            <button onclick="summarizeNote()">📝 Summarize</button>
+
+            <button onclick="generateQuiz()">❓ Generate Quiz</button>
+
+            <button onclick="generateQuestions()">📚 Questions</button>
+
+            <button onclick="generateFlashcards()">🧠 Flashcards</button>
+
+            <button onclick="explainEasy()">💡 Explain Easy</button>
+
+            <button onclick="findKeywords()">🔑 Keywords</button>
+
+           <button id="readBtn" class="aiBtn" onclick="readAloud()">🔊 Read Aloud</button>
+
+<div id="voiceControls" class="voicePlayer hidden">
+
+    <div class="voiceStatus">
+        🎧 AI is reading your note...
+    </div>
+
+    <div class="voiceLine"></div>
+
+    <div class="voiceButtons">
+
+        <button class="voiceBtn" onclick="pauseReading()">
+            ⏸ Pause
+        </button>
+
+        <button class="voiceBtn stopBtn" onclick="stopReading()">
+            ✕ Stop
+        </button>
+
+    </div>
+
+</div>
+        </div>
+
+        <div id="aiResult"></div>
+
+        <div class="popupButtons">
+
+            <button onclick="closeAI()">Close</button>
+
+        </div>
+        <button onclick="copyCurrentNote()">📋 Copy Note</button>
+    </div>
+    
+
+</div>
+
+<!-- jsPDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<!-- Flatpickr JS -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+
 <!-- =========================
         JAVASCRIPT
 ========================== -->
-
 <script src="script.js"></script>
 
+
+
+</div>
+<div id="toast" class="toast">
+    Copied!
 </div>
 
 </body>

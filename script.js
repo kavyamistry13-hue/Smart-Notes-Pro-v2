@@ -62,6 +62,8 @@ let notes = JSON.parse(localStorage.getItem("notes")) || [];
 let editId = null;
 let currentView = "all";
 
+
+
 // ===============================
 // Open Popup
 // ===============================
@@ -235,6 +237,8 @@ function createNoteCard(note){
 
         </button>
 
+        
+
         <button
             class="deleteForeverBtn"
             onclick="deleteForever(${note.id})">
@@ -281,12 +285,28 @@ function createNoteCard(note){
         </button>
 
         <button
-            class="deleteBtn"
-            onclick="deleteNote(${note.id})">
+     class="pdfBtn"
+     onclick="exportPDF(${note.id})">
 
-            🗑
+     📄
 
-        </button>
+</button>
+
+<button
+     class="aiBtn"
+     onclick="openAI(${note.id})">
+
+     🤖
+
+</button>
+
+<button
+    class="deleteBtn"
+    onclick="deleteNote(${note.id})">
+
+    🗑
+
+</button>
 
         `
 
@@ -870,6 +890,955 @@ setTimeout(function(){
     }
 
 };
+
+// ===============================
+// Export Single Note as PDF
+// ===============================
+
+function exportPDF(id){
+
+    const note = notes.find(n => n.id === id);
+
+    if(!note) return;
+
+    const { jsPDF } = window.jspdf;
+
+    const doc = new jsPDF();
+
+    doc.setFontSize(22);
+    doc.text(note.title,20,20);
+
+    doc.setFontSize(14);
+
+    doc.text("Category : " + note.category,20,35);
+
+    doc.text("Date : " + note.date,20,45);
+
+    doc.text("Note :",20,60);
+
+    doc.text(note.text,20,75);
+
+    doc.save(note.title + ".pdf");
+
+}
+
+// ===============================
+// Notification Permission
+// ===============================
+
+function requestNotificationPermission(){
+
+    if("Notification" in window){
+
+        Notification.requestPermission();
+
+    }
+
+}
+
+// ===============================
+// Reminder Checker
+// ===============================
+
+function checkReminders() {
+
+    const now = new Date();
+
+    notes.forEach(note => {
+
+        if (
+            note.reminder &&
+            !note.reminded &&
+            new Date(note.reminder) <= now
+        ) {
+
+            if (Notification.permission === "granted") {
+
+                new Notification("🔔 Smart Notes Pro", {
+
+                    body: "Reminder: " + note.title,
+
+                    icon: "https://cdn-icons-png.flaticon.com/512/3075/3075908.png"
+
+                });
+
+            } else {
+
+                alert("🔔 Reminder: " + note.title);
+
+            }
+
+            note.reminded = true;
+
+        }
+
+    });
+
+    localStorage.setItem("notes", JSON.stringify(notes));
+
+}
+
+
+// ===============================
+// Flatpickr
+// ===============================
+
+flatpickr("#reminder",{
+
+    enableTime: true,
+
+    dateFormat: "Y-m-d H:i",
+
+    time_24hr: false,
+
+    minuteIncrement: 5,
+
+    allowInput: true,
+
+    altInput: true,
+
+    altFormat: "F j, Y h:i K"
+
+});
+
+
+// ===============================
+// AI Assistant
+// ===============================
+
+let currentAINote = null;
+let currentQuestionAnswer = "";
+
+// Flashcards
+ let flashcards = [];
+ let currentCard = 0;
+ let showingAnswer = false;
+//Read Aloud
+ let speech = window.speechSynthesis;
+let speechUtterance = null;
+function openAI(id){
+
+    currentAINote = notes.find(n=>n.id===id);
+
+    if(!currentAINote) return;
+
+    document.getElementById("aiPopup").classList.remove("hidden");
+
+    document.getElementById("aiTitle").innerHTML =
+    "<b>"+currentAINote.title+"</b>";
+
+    document.getElementById("aiResult").innerHTML="Choose an AI feature.";
+
+}
+
+function closeAI(){
+
+    // Stop voice if reading
+    speech.cancel();
+
+    document.getElementById("voiceControls").classList.add("hidden");
+    document.getElementById("readBtn").classList.remove("hidden");
+    document.getElementById("aiPopup").classList.add("hidden");
+
+}
+
+// ===============================
+// AI - Summarize
+// ===============================
+
+function summarizeNote(){
+
+    if(!currentAINote) return;
+
+    const words = currentAINote.text.split(" ");
+
+    const summary = words.slice(0,30).join(" ");
+
+    document.getElementById("aiResult").innerHTML = `
+        <h3>📄 Summary</h3>
+        <p>${summary}...</p>
+    `;
+
+}
+
+
+// ===============================
+// Generate MCQ Quiz
+// ===============================
+
+function generateQuiz(){
+
+    if(!currentAINote) return;
+
+    let sentences = currentAINote.text
+        .split(/[.!?]/)
+        .filter(s=>s.trim().length>15);
+
+    let fakeWords = [
+        "Computer",
+        "Browser",
+        "Internet",
+        "Program",
+        "Database",
+        "Compiler",
+        "Server",
+        "Network",
+        "Software",
+        "Hardware"
+    ];
+
+    let html = "<h3>📝 MCQ Quiz</h3>";
+
+    sentences.slice(0,5).forEach((sentence,index)=>{
+
+        let words = sentence.trim().split(" ");
+
+        let answer = words[Math.floor(words.length/2)];
+
+        let question = sentence.replace(answer,"_____");
+
+        let options = [answer];
+
+        while(options.length < 4){
+
+            let random =
+            fakeWords[Math.floor(Math.random()*fakeWords.length)];
+
+            if(!options.includes(random)){
+
+                options.push(random);
+
+            }
+
+        }
+
+        options.sort(()=>Math.random()-0.5);
+
+        html += `
+
+        <div class="quizCard">
+
+        <h4>Question ${index+1}</h4>
+
+        <p>${question}</p>
+
+        `;
+
+ options.forEach(option => {
+
+    html += `
+    <label class="option">
+    <input type="radio" name="quiz${index}" value="${option}">
+    <span>${option}</span>
+    </label>
+    `;
+
+});
+
+        html += `
+
+        <button
+        class="checkBtn"
+        onclick="checkMCQ(${index},'${answer}')">
+
+        Check Answer
+
+        </button>
+
+        <p id="result${index}"></p>
+
+        </div>
+
+        `;
+
+    });
+
+    document.getElementById("aiResult").innerHTML = html;
+
+}
+
+// ===============================
+// Check MCQ
+// ===============================
+function checkMCQ(index,answer){
+
+    let selected =
+    document.querySelector(
+    `input[name="quiz${index}"]:checked`);
+
+    let result =
+    document.getElementById("result"+index);
+
+    if(!selected){
+
+        result.innerHTML="⚠ Please select an answer.";
+
+        result.style.color="orange";
+
+        return;
+
+    }
+
+    if(selected.value===answer){
+
+        result.innerHTML="✅ Correct";
+
+        result.style.color="green";
+
+    }else{
+
+        result.innerHTML=
+        "❌ Wrong<br>Correct Answer: <b>"+answer+"</b>";
+
+        result.style.color="red";
+
+    }
+
+}
+
+// ===============================
+// Generate Important Questions
+// ===============================
+
+// ===============================
+// Generate Important Questions
+// ===============================
+
+function generateQuestions(){
+
+    if(!currentAINote) return;
+
+    let sentences = currentAINote.text
+        .split(/[.!?]/)
+        .filter(s => s.trim().length > 20);
+
+    let html = "<h3>📚 Important Questions</h3>";
+
+    sentences.slice(0,5).forEach((sentence,index)=>{
+
+        let words = sentence.trim().split(" ");
+
+        let keyword = words[0];
+
+        let question =
+        "Explain: " + keyword + "...";
+
+        html += `
+
+        <div class="questionCard">
+
+            <h4>Question ${index+1}</h4>
+
+            <p>${question}</p>
+
+            <button
+                class="showAnswerBtn"
+                onclick="toggleAnswer(${index})">
+
+                👁 Show Answer
+
+            </button>
+
+            <div
+                id="answer${index}"
+                class="answerBox">
+
+                ${sentence}
+
+            </div>
+
+        </div>
+
+        `;
+
+    });
+
+    document.getElementById("aiResult").innerHTML = html;
+
+}
+
+// ===============================
+// Show / Hide Answer
+// ===============================
+
+function toggleAnswer(index){
+
+    let box =
+    document.getElementById("answer"+index);
+
+    if(box.classList.contains("show")){
+
+        box.classList.remove("show");
+
+    }else{
+
+        box.classList.add("show");
+
+    }
+
+}
+
+
+// ===============================
+// Generate Flashcards
+// ===============================
+
+function generateFlashcards(){
+
+    if(!currentAINote) return;
+
+    flashcards = [];
+
+    let sentences = currentAINote.text
+        .split(/[.!?]/)
+        .filter(s => s.trim().length > 15);
+
+    sentences.slice(0,5).forEach(sentence=>{
+
+        let words = sentence.trim().split(" ");
+
+        let keyword = words[0];
+
+        flashcards.push({
+
+            question:"What is " + keyword + "?",
+
+            answer:sentence.trim()
+
+        });
+
+    });
+
+    currentCard = 0;
+
+    showingAnswer = false;
+
+    showFlashcard();
+
+}
+
+// ===============================
+// Show Flashcard
+// ===============================
+
+function showFlashcard(){
+
+    if(flashcards.length === 0) return;
+
+    const card = flashcards[currentCard];
+
+    document.getElementById("aiResult").innerHTML = `
+
+    <div class="flashcardBox">
+
+        <div class="flashcard">
+
+            <h3>
+            ${showingAnswer ? "✅ Answer" : "❓ Question"}
+            </h3>
+
+            <p>
+            ${showingAnswer ? card.answer : card.question}
+            </p>
+
+        </div>
+
+        <div class="flashButtons">
+
+            <button onclick="flipCard()">
+                🔄 Flip
+            </button>
+
+            <button onclick="prevCard()">
+                ⬅ Previous
+            </button>
+
+            <span>
+                ${currentCard+1} / ${flashcards.length}
+            </span>
+
+            <button onclick="nextCard()">
+                Next ➡
+            </button>
+
+        </div>
+
+    </div>
+
+    `;
+
+}
+
+// ===============================
+// Flip Card
+// ===============================
+
+function flipCard(){
+
+    showingAnswer = !showingAnswer;
+
+    showFlashcard();
+
+}
+
+// ===============================
+// Next Card
+// ===============================
+
+function nextCard(){
+
+    if(currentCard < flashcards.length-1){
+
+        currentCard++;
+
+        showingAnswer = false;
+
+        showFlashcard();
+
+    }
+
+}
+
+// ===============================
+// Previous Card
+// ===============================
+
+function prevCard(){
+
+    if(currentCard > 0){
+
+        currentCard--;
+
+        showingAnswer = false;
+
+        showFlashcard();
+
+    }
+
+}
+
+// ===============================
+// Explain Easy
+// ===============================
+
+function explainEasy(){
+
+    if(!currentAINote) return;
+
+    let text = currentAINote.text;
+
+    let easy = text
+
+        .replace(/utilize/gi,"use")
+        .replace(/approximately/gi,"about")
+        .replace(/demonstrate/gi,"show")
+        .replace(/implement/gi,"use")
+        .replace(/therefore/gi,"so")
+        .replace(/however/gi,"but")
+        .replace(/in order to/gi,"to")
+        .replace(/application/gi,"app")
+        .replace(/webpages/gi,"web pages")
+        .replace(/markup language/gi,"language used to create web pages");
+
+    document.getElementById("aiResult").innerHTML = `
+
+        <div class="easyCard">
+
+            <h3>💡 Easy Explanation</h3>
+
+            <p>${easy}</p>
+
+        </div>
+
+    `;
+}
+
+// ===============================
+// Find Keywords
+// ===============================
+
+function findKeywords(){
+
+    if(!currentAINote) return;
+
+    let words = currentAINote.text
+
+        .replace(/[.,!?]/g,"")
+        .toLowerCase()
+        .split(/\s+/);
+
+    let ignore = [
+
+        "the","is","are","a","an","of","to","in","on","for",
+        "and","or","with","this","that","it","be","as","by",
+        "at","from","was","were","has","have","had","will",
+        "can","into","their","its","they","them","you","your"
+
+    ];
+
+    let frequency = {};
+
+    words.forEach(word=>{
+
+        if(word.length>3 && !ignore.includes(word)){
+
+            frequency[word] = (frequency[word] || 0) + 1;
+
+        }
+
+    });
+
+    let keywords = Object.keys(frequency)
+
+        .sort((a,b)=>frequency[b]-frequency[a])
+
+        .slice(0,10);
+
+    let html = `
+
+        <div class="keywordCard">
+
+            <h3>🔑 Important Keywords</h3>
+
+            <div class="keywordContainer">
+
+    `;
+
+    keywords.forEach(word=>{
+
+        html += `<span class="keywordTag">${word}</span>`;
+
+    });
+
+    html += `
+
+            </div>
+
+        </div>
+
+    `;
+
+    document.getElementById("aiResult").innerHTML = html;
+
+}
+
+// ===============================
+// Study Mode
+// ===============================
+
+// ===============================
+// Study Mode
+// ===============================
+
+function studyMode(){
+
+    if(!currentAINote) return;
+
+    let text = currentAINote.text;
+
+    // Summary
+    let sentences = text
+        .split(/[.!?]/)
+        .filter(s => s.trim().length > 10);
+
+    let summary = sentences.slice(0,3).join(". ");
+
+    // Keywords
+let words = text
+    .replace(/[.,!?]/g,"")
+    .toLowerCase()
+    .split(/\s+/);
+
+let ignore = [
+    "the","is","are","a","an","of","to","in","on","for",
+    "and","or","with","this","that","it","be","as","by",
+    "at","from","was","were","has","have","had","will",
+    "can","into","their","its","they","them","you","your"
+];
+
+let frequency = {};
+
+words.forEach(word=>{
+
+    if(word.length > 3 && !ignore.includes(word)){
+
+        frequency[word] = (frequency[word] || 0) + 1;
+
+    }
+
+});
+
+let keywords = Object.keys(frequency)
+    .sort((a,b)=>frequency[b]-frequency[a])
+    .slice(0,8);
+
+    // Important Questions
+let questions = [];
+
+sentences.slice(0,5).forEach(sentence=>{
+
+    let words = sentence.trim().split(" ");
+
+    let keyword = words[0];
+
+    questions.push(
+        "Explain: " + keyword + "..."
+    );
+
+});
+
+// Flashcards
+let cards = [];
+
+sentences.slice(0,5).forEach(sentence=>{
+
+    let words = sentence.trim().split(" ");
+
+    let keyword = words[0];
+
+    cards.push({
+
+        question: "What is " + keyword + "?",
+
+        answer: sentence.trim()
+
+    });
+
+});
+
+    let html = `
+
+    <div class="studyMode">
+
+        <h2>⭐ Study Mode</h2>
+
+        <p class="studySubtitle">
+            Everything you need to revise this note.
+        </p>
+
+        <div class="studySection">
+
+            <h3>📝 Summary</h3>
+
+            <p>${summary}</p>
+
+        </div>
+
+        <div class="studySection">
+
+    <h3>🔑 Keywords</h3>
+
+    <div class="keywordContainer">
+
+        ${
+            keywords.map(word => `
+                <span class="keywordTag">${word}</span>
+            `).join("")
+        }
+
+    </div>
+
+</div>
+
+   <div class="studySection">
+
+    <h3>📚 Important Questions</h3>
+
+    ${questions.map((question,index)=>`
+
+        <div class="studyQuestion">
+
+            <span class="questionNumber">
+
+                Q${index+1}
+
+            </span>
+
+            <p>${question}</p>
+
+        </div>
+
+    `).join("")}
+
+</div>
+
+
+        
+<div class="studySection">
+
+    <h3>🧠 Flashcards</h3>
+
+    <div class="flashcardGrid">
+
+        ${cards.map((card,index)=>`
+
+        <div
+            class="studyFlashcard"
+            onclick="flipStudyCard(${index})">
+
+            <div
+                class="flashcardContent"
+                id="studyCard${index}">
+
+                <strong>Q:</strong><br>
+
+                ${card.question}
+
+            </div>
+
+        </div>
+
+        `).join("")}
+
+    </div>
+
+</div>
+
+    </div>
+
+    `;
+     
+    window.studyCards = cards;
+    document.getElementById("aiResult").innerHTML = html;
+
+}
+
+// ===============================
+// Flip Study Flashcard
+// ===============================
+
+function flipStudyCard(index){
+
+    let card =
+    document.getElementById("studyCard"+index);
+
+    if(card.dataset.side !== "answer"){
+
+        card.innerHTML = `
+
+        <strong>A:</strong><br>
+
+        ${window.studyCards[index].answer}
+
+        `;
+
+        card.dataset.side = "answer";
+
+    }
+    else{
+
+        card.innerHTML = `
+
+        <strong>Q:</strong><br>
+
+        ${window.studyCards[index].question}
+
+        `;
+
+        card.dataset.side = "question";
+
+    }
+
+}
+
+//==================================
+//Read Aloud
+//==================================
+function readAloud(){
+
+    if(!currentAINote) return;
+
+    speech.cancel();
+
+    speechUtterance = new SpeechSynthesisUtterance(currentAINote.text);
+
+    speechUtterance.lang = "en-US";
+    speechUtterance.rate = 1;
+    speechUtterance.pitch = 1;
+
+    speech.speak(speechUtterance);
+
+    document.getElementById("readBtn").classList.add("hidden");
+
+document.getElementById("voiceControls").classList.remove("hidden");
+
+}
+ //Pause
+function pauseReading(){
+
+    speech.pause();
+
+    document.querySelector(".voiceBtn").innerHTML =
+    "▶ Resume";
+
+    document.querySelector(".voiceBtn").onclick =
+    resumeReading;
+
+}
+//Resume
+function resumeReading(){
+
+    speech.resume();
+
+    document.querySelector(".voiceBtn").innerHTML =
+    "⏸ Pause";
+
+    document.querySelector(".voiceBtn").onclick =
+    pauseReading;
+
+}
+//Stop
+function stopReading(){
+
+    speech.cancel();
+
+        document.getElementById("voiceControls").classList.add("hidden");
+
+    document.getElementById("readBtn").classList.remove("hidden");
+
+}
+
+// ===============================
+// Copy Current Note
+// ===============================
+
+function copyCurrentNote(){
+
+    if(!currentAINote) return;
+
+    const text =
+`Title: ${currentAINote.title}
+
+${currentAINote.text}`;
+
+    navigator.clipboard.writeText(text)
+    .then(()=>{
+
+        showToast("📋 Note copied successfully!");
+
+    });
+
+}
+
+// ===============================
+// Toast Message
+// ===============================
+
+function showToast(message){
+
+    const toast = document.getElementById("toast");
+
+    toast.textContent = message;
+
+    toast.classList.add("show");
+
+    setTimeout(()=>{
+
+        toast.classList.remove("show");
+
+    },2000);
+
+}
 // ===============================
 // Initial Load
 // ===============================
@@ -878,6 +1847,15 @@ loadTheme();
 
 displayNotes();
 
+requestNotificationPermission();
+
+// Check reminders immediately
+checkReminders();
+
+// Check reminders every 1 minute
+setInterval(checkReminders, 60000);
+
+//EVENT LISTENER
 searchInput.addEventListener("input", searchNotes);
 categoryFilter.addEventListener("change", filterCategory);
 document.getElementById("allBtn").onclick = () => {
