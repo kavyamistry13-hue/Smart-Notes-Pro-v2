@@ -441,13 +441,34 @@ id="notesContainer">
 
     <div class="popupContent aiPopup">
 
-        <h2>🤖 AI Assistant</h2>
+        <!-- Premium AI Header -->
+        <div class="aiHeader">
+            <div class="aiLogo">🤖</div>
+
+            <div class="aiHeaderText">
+                <h2>AI Assistant</h2>
+                <span>Your personal study companion</span>
+            </div>
+
+            <div class="aiStatus">
+                <span class="statusDot"></span>
+                AI Ready
+            </div>
+        </div>
 
         <p id="aiTitle"></p>
 
         <div class="aiGrid">
 
-            <button onclick="studyMode()">⭐ Study Mode</button>
+            <button class="studyBtn" onclick="studyMode()">
+
+              <span class="icon">⭐</span>
+
+             <span class="title">Study Mode</span>
+
+             <span class="subtitle">All-in-one revision</span>
+
+             </button>
 
             <button onclick="summarizeNote()">📝 Summarize</button>
 
@@ -492,11 +513,43 @@ id="notesContainer">
 
             <button onclick="closeAI()">Close</button>
 
+
+
         </div>
+
+        <button onclick="showProgress()">📈 My Progress</button>
         <button onclick="copyCurrentNote()">📋 Copy Note</button>
+
+        <button onclick="openShareMenu()">📤 Share Note</button>
+
+        <button onclick="showAchievements()">🏆 Achievements</button>
     </div>
     
+    <!-- Share Popup -->
+<div id="sharePopup" class="sharePopup hidden">
 
+    <div class="shareBox">
+
+        <h3>📤 Share Note</h3>
+
+        <button onclick="shareWhatsApp()">🟢 WhatsApp</button>
+
+        <button onclick="shareEmail()">📧 Email</button>
+
+        <button onclick="copyShareNote()">📋 Copy Note</button>
+
+        <button onclick="downloadPDF()">📄 Download PDF</button>
+
+        <button onclick="closeShareMenu()">❌ Close</button>
+
+    </div>
+
+</div>
+
+</div>
+
+<div id="toast" class="toast">
+    Copied!
 </div>
 
 <!-- jsPDF -->
@@ -509,14 +562,14 @@ id="notesContainer">
 <!-- =========================
         JAVASCRIPT
 ========================== -->
+
 <script src="script.js"></script>
+<script src="gemini.js"></script>
 
 
 
-</div>
-<div id="toast" class="toast">
-    Copied!
-</div>
+
+
 
 </body>
 

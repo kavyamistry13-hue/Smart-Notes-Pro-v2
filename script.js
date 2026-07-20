@@ -56,14 +56,45 @@ const trashCount = document.getElementById("trashCount");
 const darkBtn =
 document.getElementById("darkMode");
 
-// Data
+
+// // ===============================
+// // Gemini AI Configuration
+// // ===============================
+
+
+//  const GEMINI_URL =
+// `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+// // Data
 let notes = JSON.parse(localStorage.getItem("notes")) || [];
 
 let editId = null;
 let currentView = "all";
 
+// ===============================
+// Study Progress
+// ===============================
 
+let studyProgress = JSON.parse(
+    localStorage.getItem("studyProgress")
+) || {
 
+    studyMode:0,
+
+    summaries:0,
+
+    quizzes:0,
+
+    flashcards:0,
+
+    readAloud:0
+
+};
+// ===============================
+// Achievement
+// ===============================
+let unlockedAchievements = JSON.parse(
+    localStorage.getItem("unlockedAchievements")
+) || [];
 // ===============================
 // Open Popup
 // ===============================
@@ -1002,12 +1033,100 @@ flatpickr("#reminder",{
 });
 
 
+
+// ===============================
+// Ask Gemini AI
+// ===============================
+
+async function askGemini(prompt){
+
+    showThinking();
+
+    try{
+
+        const response = await fetch(GEMINI_URL,{
+
+            method:"POST",
+
+            headers:{
+                "Content-Type":"application/json"
+            },
+
+            body:JSON.stringify({
+
+                contents:[
+                    {
+                        parts:[
+                            {
+                                text:prompt
+                            }
+                        ]
+                    }
+                ]
+
+            })
+
+        });
+
+        const data = await response.json();
+
+        const answer =
+        data.candidates?.[0]?.content?.parts?.[0]?.text
+        || "No response from AI.";
+
+       return answer;
+
+    }
+
+  catch(error){
+
+    let message = "Something went wrong.";
+
+    if(error.message.includes("503")){
+
+        message = `
+        🤖 AI servers are currently busy.<br><br>
+        Please wait a few seconds and try again.
+        `;
+
+    }
+    else if(error.message.includes("429")){
+
+        message = `
+        🚀 Daily AI limit reached.<br><br>
+        Please try again tomorrow.
+        `;
+
+    }
+    else{
+
+        message = error.message;
+
+    }
+
+    document.getElementById("aiResult").innerHTML = `
+    <div class="aiError">
+        <h3>⚠ AI Unavailable</h3>
+        <p>${message}</p>
+
+        <button class="retryBtn" onclick="summarizeNote()">
+            🔄 Try Again
+        </button>
+    </div>
+    `;
+
+}
+
+}
 // ===============================
 // AI Assistant
 // ===============================
 
 let currentAINote = null;
 let currentQuestionAnswer = "";
+
+
+
 
 // Flashcards
  let flashcards = [];
@@ -1027,7 +1146,21 @@ function openAI(id){
     document.getElementById("aiTitle").innerHTML =
     "<b>"+currentAINote.title+"</b>";
 
-    document.getElementById("aiResult").innerHTML="Choose an AI feature.";
+    document.getElementById("aiResult").innerHTML = `
+
+<div id="chatHistory" class="chatHistory">
+
+    <div class="aiWelcome">
+
+        <h2>👋 Welcome!</h2>
+
+        <p>Select any AI feature to start learning.</p>
+
+    </div>
+
+</div>
+
+`;
 
 }
 
@@ -1046,18 +1179,52 @@ function closeAI(){
 // AI - Summarize
 // ===============================
 
-function summarizeNote(){
+async function summarizeNote(){
 
     if(!currentAINote) return;
 
-    const words = currentAINote.text.split(" ");
+    showThinking();
 
-    const summary = words.slice(0,30).join(" ");
+    try{
 
-    document.getElementById("aiResult").innerHTML = `
-        <h3>📄 Summary</h3>
-        <p>${summary}...</p>
-    `;
+        const prompt = `
+Summarize the following notes.
+
+Rules:
+- Use simple English.
+- Give a short title.
+- Use bullet points.
+- Highlight important words in **bold**.
+- Keep it between 80–120 words.
+
+Notes:
+${currentAINote.text}
+`;
+
+        const summary = await askGemini(prompt);
+
+ addMessage("user","Summarize this note");
+
+addMessage("ai",summary);
+
+// typeWriter(summary, "typingText", 15);
+
+        studyProgress.summaries++;
+
+        saveProgress();
+
+        checkAchievements();
+
+    }
+
+    catch(error){
+
+        document.getElementById("aiResult").innerHTML = `
+            <h3>❌ Error</h3>
+            <p>${error.message}</p>
+        `;
+
+    }
 
 }
 
@@ -1069,6 +1236,14 @@ function summarizeNote(){
 function generateQuiz(){
 
     if(!currentAINote) return;
+
+    showThinking();
+
+setTimeout(()=>{
+
+    studyProgress.quizzes++;
+saveProgress();
+checkAchievements();
 
     let sentences = currentAINote.text
         .split(/[.!?]/)
@@ -1155,6 +1330,7 @@ function generateQuiz(){
 
     document.getElementById("aiResult").innerHTML = html;
 
+    },800);
 }
 
 // ===============================
@@ -1194,6 +1370,7 @@ function checkMCQ(index,answer){
 
     }
 
+
 }
 
 // ===============================
@@ -1207,6 +1384,10 @@ function checkMCQ(index,answer){
 function generateQuestions(){
 
     if(!currentAINote) return;
+
+    showThinking();
+
+    setTimeout(()=>{
 
     let sentences = currentAINote.text
         .split(/[.!?]/)
@@ -1255,6 +1436,7 @@ function generateQuestions(){
 
     document.getElementById("aiResult").innerHTML = html;
 
+     },800);
 }
 
 // ===============================
@@ -1287,6 +1469,10 @@ function generateFlashcards(){
 
     if(!currentAINote) return;
 
+    showThinking();
+
+setTimeout(()=>{
+
     flashcards = [];
 
     let sentences = currentAINote.text
@@ -1315,6 +1501,12 @@ function generateFlashcards(){
 
     showFlashcard();
 
+    studyProgress.flashcards++;
+
+      saveProgress();
+     checkAchievements();
+
+   },800);
 }
 
 // ===============================
@@ -1425,6 +1617,10 @@ function explainEasy(){
 
     if(!currentAINote) return;
 
+    showThinking();
+
+setTimeout(()=>{
+
     let text = currentAINote.text;
 
     let easy = text
@@ -1451,6 +1647,8 @@ function explainEasy(){
         </div>
 
     `;
+
+    },800);
 }
 
 // ===============================
@@ -1460,6 +1658,10 @@ function explainEasy(){
 function findKeywords(){
 
     if(!currentAINote) return;
+
+    showThinking();
+
+setTimeout(()=>{
 
     let words = currentAINote.text
 
@@ -1520,6 +1722,8 @@ function findKeywords(){
 
     document.getElementById("aiResult").innerHTML = html;
 
+    },800);
+
 }
 
 // ===============================
@@ -1533,6 +1737,10 @@ function findKeywords(){
 function studyMode(){
 
     if(!currentAINote) return;
+
+    showThinking();
+
+setTimeout(()=>{
 
     let text = currentAINote.text;
 
@@ -1699,7 +1907,13 @@ sentences.slice(0,5).forEach(sentence=>{
     `;
      
     window.studyCards = cards;
-    document.getElementById("aiResult").innerHTML = html;
+     document.getElementById("aiResult").innerHTML = html;
+
+    studyProgress.studyMode++;
+
+saveProgress();
+checkAchievements();
+},800);
 
 }
 
@@ -1761,6 +1975,11 @@ function readAloud(){
     document.getElementById("readBtn").classList.add("hidden");
 
 document.getElementById("voiceControls").classList.remove("hidden");
+
+studyProgress.readAloud++;
+
+saveProgress();
+checkAchievements();
 
 }
  //Pause
@@ -1837,6 +2056,420 @@ function showToast(message){
         toast.classList.remove("show");
 
     },2000);
+
+}
+
+// ===============================
+// Share Current Note
+// ===============================
+
+async function shareCurrentNote(){
+
+    if(!currentAINote) return;
+
+    const shareData = {
+        title: currentAINote.title,
+        text: currentAINote.text
+    };
+
+    if(navigator.share){
+
+        try{
+            await navigator.share(shareData);
+        }catch(e){}
+
+    }else{
+
+        navigator.clipboard.writeText(
+            currentAINote.title + "\n\n" + currentAINote.text
+        );
+
+        showToast("📋 Note copied! Share it anywhere.");
+
+    }
+
+}
+
+function openShareMenu(){
+
+    document.getElementById("sharePopup").classList.remove("hidden");
+
+}
+
+function closeShareMenu(){
+
+    document.getElementById("sharePopup").classList.add("hidden");
+
+}
+
+function copyShareNote(){
+
+    navigator.clipboard.writeText(
+
+        currentAINote.title + "\n\n" + currentAINote.text
+
+    );
+
+    showToast("📋 Note copied!");
+
+}
+
+function shareWhatsApp(){
+
+    let text = encodeURIComponent(
+
+        currentAINote.title + "\n\n" + currentAINote.text
+
+    );
+
+    window.open(
+
+        "https://wa.me/?text=" + text,
+
+        "_blank"
+
+    );
+
+}
+
+function shareEmail(){
+
+    let subject = encodeURIComponent(currentAINote.title);
+
+    let body = encodeURIComponent(currentAINote.text);
+
+    window.location.href =
+
+    `mailto:?subject=${subject}&body=${body}`;
+
+}
+
+function saveProgress(){
+
+    localStorage.setItem(
+
+        "studyProgress",
+
+        JSON.stringify(studyProgress)
+
+    );
+
+}
+
+// ===============================
+// My Progress
+// ===============================
+
+function showProgress(){
+
+    let total =
+        studyProgress.studyMode +
+        studyProgress.summaries +
+        studyProgress.flashcards +
+        studyProgress.quizzes +
+        studyProgress.readAloud;
+
+    let percent = Math.min(total * 5,100);
+
+    let level="🌱 Beginner";
+
+    if(percent>=30)
+        level="📘 Learner";
+
+    if(percent>=60)
+        level="🚀 Intermediate";
+
+    if(percent>=90)
+        level="🏆 Expert";
+
+    document.getElementById("aiResult").innerHTML=`
+
+    <div class="progressDashboard">
+
+        <h2>📈 My Progress</h2>
+
+        <div class="progressCard">
+            ⭐ Study Mode
+            <span>${studyProgress.studyMode}</span>
+        </div>
+
+        <div class="progressCard">
+            📝 Summaries
+            <span>${studyProgress.summaries}</span>
+        </div>
+
+        <div class="progressCard">
+            🧠 Flashcards
+            <span>${studyProgress.flashcards}</span>
+        </div>
+
+        <div class="progressCard">
+            ❓ Quizzes
+            <span>${studyProgress.quizzes}</span>
+        </div>
+
+        <div class="progressCard">
+            🎧 Read Aloud
+            <span>${studyProgress.readAloud}</span>
+        </div>
+
+        <h3>Overall Progress</h3>
+
+        <div class="progressBar">
+
+            <div
+            class="progressFill"
+            style="width:${percent}%">
+            </div>
+
+        </div>
+
+        <p>${percent}% Completed</p>
+
+        <h3>${level}</h3>
+
+    </div>
+
+    `;
+}
+
+// ===============================
+// Achievements
+// ===============================
+
+function showAchievements(){
+
+    const achievements = [
+
+        {
+            icon:"📝",
+            title:"First Summary",
+            current:studyProgress.summaries,
+            target:1
+        },
+
+        {
+            icon:"🧠",
+            title:"Flashcard Master",
+            current:studyProgress.flashcards,
+            target:10
+        },
+
+        {
+            icon:"🎯",
+            title:"Quiz Champion",
+            current:studyProgress.quizzes,
+            target:10
+        },
+
+        {
+            icon:"📖",
+            title:"Study Lover",
+            current:studyProgress.studyMode,
+            target:20
+        },
+
+        {
+            icon:"🎧",
+            title:"Good Listener",
+            current:studyProgress.readAloud,
+            target:15
+        }
+
+    ];
+
+    let html = `
+
+    <div class="achievementBox">
+
+        <h2>🏆 Achievements</h2>
+
+    `;
+
+    achievements.forEach(a=>{
+
+        let unlocked = a.current >= a.target;
+
+        html += `
+
+        <div class="achievementCard ${unlocked ? "unlocked" : ""}">
+
+            <div>
+
+                <h3>${a.icon} ${a.title}</h3>
+
+                <small>${a.current} / ${a.target}</small>
+
+            </div>
+
+            <div>
+
+                ${unlocked ? "✅ Unlocked" : "🔒 Locked"}
+
+            </div>
+
+        </div>
+
+        `;
+
+    });
+
+    html += "</div>";
+
+    document.getElementById("aiResult").innerHTML = html;
+
+}
+
+function checkAchievements(){
+
+    const achievements = [
+
+        {
+            id:"summary",
+            title:"📝 First Summary",
+            condition:studyProgress.summaries >= 1
+        },
+
+        {
+            id:"flashcards",
+            title:"🧠 Flashcard Master",
+            condition:studyProgress.flashcards >= 10
+        },
+
+        {
+            id:"quiz",
+            title:"🎯 Quiz Champion",
+            condition:studyProgress.quizzes >= 10
+        },
+
+        {
+            id:"study",
+            title:"📖 Study Lover",
+            condition:studyProgress.studyMode >= 20
+        },
+
+        {
+            id:"listener",
+            title:"🎧 Good Listener",
+            condition:studyProgress.readAloud >= 15
+        }
+
+    ];
+
+    achievements.forEach(a=>{
+
+        if(a.condition && !unlockedAchievements.includes(a.id)){
+
+            unlockedAchievements.push(a.id);
+
+            localStorage.setItem(
+                "unlockedAchievements",
+                JSON.stringify(unlockedAchievements)
+            );
+
+            showToast("🏆 Achievement Unlocked: " + a.title);
+
+        }
+
+    });
+
+}
+
+// ===============================
+// AI Thinking Animation
+// ===============================
+
+function showThinking(){
+
+    document.getElementById("aiResult").innerHTML = `
+
+    <div class="thinkingBox">
+
+        <div class="aiFace">🤖</div>
+
+        <h3>Thinking...</h3>
+
+        <p>Analyzing your notes</p>
+
+        <div class="loader">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+    </div>
+
+    `;
+
+}
+
+
+
+// ===============================
+// Add Chat Message
+// ===============================
+
+function addMessage(sender, text){
+
+    const history = document.getElementById("chatHistory");
+
+    const bubble = document.createElement("div");
+
+    bubble.className = sender === "user"
+        ? "userMessage"
+        : "aiMessage";
+
+    bubble.innerHTML = `
+
+        <div class="messageHeader">
+
+            ${sender === "user"
+                ? "🧑 <b>You</b>"
+                : "🤖 <b>Smart AI</b>"}
+
+        </div>
+
+        <div class="messageText">
+
+            ${text}
+
+        </div>
+
+    `;
+
+    const welcome = history.querySelector(".aiWelcome");
+
+if (welcome) {
+    welcome.remove();
+}
+
+history.appendChild(bubble);
+
+    history.scrollTop = history.scrollHeight;
+
+}
+// ===============================
+// Copy AI Response
+// ===============================
+
+function copyAIResponse(){
+
+    const text =
+    document.getElementById("typingText").innerText;
+
+    navigator.clipboard.writeText(text);
+
+    alert("✅ Copied!");
+
+}
+
+// ===============================
+// Regenerate AI
+// ===============================
+
+function regenerateAI(){
+
+    summarizeNote();
 
 }
 // ===============================
